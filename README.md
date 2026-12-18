@@ -12,4 +12,3 @@ A lightweight, read-only dashboard for two Pi-hole v6 servers, designed for olde
 The example proxy allows only GET requests to the summary, blocking-status, and history endpoints. This version expects those endpoints to be accessible without a Pi-hole API session. It does not support password-protected API endpoints. If either Pi-hole requires authentication, the dashboard will show it as unavailable until a suitable authenticated backend is added.
 
 The dashboard has no login and exposes aggregate DNS statistics to clients that can reach it. Keep it on a trusted network and do not expose it to the public internet.
-

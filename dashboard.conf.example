@@ -12,4 +12,3 @@ server {
     location /api/ { return 404; }
     location = /dashboard.conf { deny all; }
 }
-
