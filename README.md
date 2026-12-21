@@ -17,3 +17,7 @@ Weather comes from [Open-Meteo](https://open-meteo.com/), which needs no account
 The example proxy allows only GET requests to the Pi-hole summary, blocking-status, and history endpoints, plus the weather forecast. The Pi-hole part of this version expects those endpoints to be accessible without a Pi-hole API session. It does not support password-protected API endpoints. If either Pi-hole requires authentication, the dashboard will show it as unavailable until a suitable authenticated backend is added.
 
 The dashboard has no login and exposes aggregate DNS statistics to clients that can reach it. Keep it on a trusted network and do not expose it to the public internet.
+
+## Full screen
+
+Tap **Full screen** at the top of the page (iPadOS 12 or later). To have it open without the Safari bars every time, use Safari's Share button, then **Add to Home Screen**, and open it from that icon.

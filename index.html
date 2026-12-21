@@ -6,6 +6,8 @@
 <title>Home dashboard</title>
 <link rel="icon" href="data:,">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#0b1120;color:#e6edf7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -39,6 +41,9 @@ h2{margin:0;font-size:16px}
 .strip .r{font-size:12px;color:#7dd3fc;min-height:16px;margin-top:1px}
 .days{border-top:1px solid #223050;padding-top:12px;margin-top:12px}
 .weather .msg{grid-column:1/-1;text-align:center;color:#8fa0b8;font-size:14px;padding:26px 0}
+.fs{font:inherit;font-size:13px;font-weight:650;color:#c7d2e3;background:#1e2536;border:1px solid #33415c;border-radius:999px;padding:0 16px;height:44px;margin-right:12px;cursor:pointer;-webkit-appearance:none}
+.fs[hidden]{display:none}
+.hright{display:flex;align-items:center}
 .servers{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px}
 .server{padding:12px 14px;transition:opacity .3s}
 .server.stale .stats,.server.stale .meta{opacity:.4}
@@ -73,7 +78,7 @@ h2{margin:0;font-size:16px}
 <main class="wrap">
 <header>
   <div><div class="eyebrow">Home</div><h1>Dashboard</h1></div>
-  <div class="badge wait" id="mode">CONNECTING</div>
+  <div class="hright"><button type="button" class="fs" id="fs" hidden>Full screen</button><div class="badge wait" id="mode">CONNECTING</div></div>
 </header>
 
 <section class="card weather" id="weather" aria-label="Weather"><div class="msg">Loading weather…</div></section>
@@ -190,6 +195,17 @@ function refreshWeather(){get('/api/weather',function(d){
   if(!ok&&!wseen)wbox.innerHTML='<div class="msg">Weather unavailable. Check the location in dashboard.conf and the internet connection.</div>';
   setTimeout(refreshWeather,ok?600000:60000);
 });}
+
+// Full screen button. Hidden where the browser has no support, or when opened from the Home Screen.
+(function(){
+  var b=document.getElementById('fs'),r=document.documentElement,enter=r.requestFullscreen||r.webkitRequestFullscreen,leave=document.exitFullscreen||document.webkitExitFullscreen;
+  if(!enter||!leave||window.navigator.standalone)return;
+  function on(){return document.fullscreenElement||document.webkitFullscreenElement;}
+  function label(){b.textContent=on()?'Exit full screen':'Full screen';}
+  b.hidden=false;
+  b.addEventListener('click',function(){if(on())leave.call(document);else enter.call(r);});
+  document.addEventListener('fullscreenchange',label);document.addEventListener('webkitfullscreenchange',label);
+}());
 
 for(var i=0;i<panels.length;i++){refresh(i);refreshHistory(i);}
 refreshWeather();
