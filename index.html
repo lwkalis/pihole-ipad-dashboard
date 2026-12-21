@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#0b1120;color:#e6edf7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 body{background:radial-gradient(1100px 480px at 12% -12%,#15294d 0%,transparent 62%),#0b1120;padding:16px 22px}
-.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-gap:12px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;grid-gap:12px;min-height:calc(100vh - 32px)}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7c8ba1;font-weight:700}
 h1{margin:2px 0 0;font-size:24px;letter-spacing:-.02em}
@@ -45,7 +45,7 @@ h2{margin:0;font-size:16px}
 .fs[hidden]{display:none}
 .hright{display:flex;align-items:center}
 .servers{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px}
-.server{padding:12px 14px;transition:opacity .3s}
+.server{display:flex;flex-direction:column;min-width:0;padding:12px 14px;transition:opacity .3s}
 .server.stale .stats,.server.stale .meta{opacity:.4}
 .shead{display:flex;justify-content:space-between;align-items:center}
 .shead a{color:inherit;text-decoration:none}
@@ -59,9 +59,11 @@ h2{margin:0;font-size:16px}
 .value{font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .meta{font-size:12px;color:#aab6c8;margin-top:5px;font-variant-numeric:tabular-nums}
 .meta .warn{color:#fb7185;font-weight:700}
-.chart svg{width:100%;height:auto;display:block;margin-top:8px;background:#0f1728;border-radius:10px;cursor:crosshair}
+.chart{flex:1 1 auto;display:flex;flex-direction:column}
+.plot{flex:1 1 auto;position:relative;min-height:72px;margin-top:8px}
+.chart svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block;background:#0f1728;border-radius:10px;cursor:crosshair}
 .chart svg .gl{stroke:#1d2a42;stroke-width:1}
-.chart svg .ax{fill:#7c8ba1;font-size:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.chart svg .ax{fill:#7c8ba1;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 .tip{font-size:11px;color:#aab6c8;min-height:28px;line-height:14px;margin-top:5px}
 .empty{height:56px;display:flex;align-items:center;justify-content:center;border:1px dashed #2b3a57;border-radius:10px;color:#7c8ba1;font-size:13px;margin-top:8px}
 .note{font-size:11px;color:#7c8ba1;margin:0}
@@ -72,6 +74,19 @@ h2{margin:0;font-size:16px}
 @media(max-width:900px){.days .lo{display:block;margin:0;font-size:15px}}
 @media(max-width:700px){.servers,.weather{grid-template-columns:1fr}.strip .t{font-size:11px;letter-spacing:-.03em}.strip .v{font-size:15px}}
 @media(max-height:820px){body{padding:12px 18px}h1{font-size:22px}}
+/* Use the spare height on taller screens */
+@media(min-width:701px) and (min-height:720px){
+.nowrow svg{width:92px;height:92px}.temp{font-size:74px}.cond{font-size:21px}.wdetail{font-size:15px}.place{font-size:15px}
+.strip svg{width:40px;height:40px;margin:7px auto}.strip .t,.strip .r{font-size:13px}.strip .v{font-size:19px}
+.value{font-size:25px}.label,.tip{font-size:12px}.meta{font-size:13px}h2{font-size:18px}
+}
+@media(min-width:701px) and (max-width:900px) and (min-height:900px){
+.weather{grid-template-columns:minmax(0,1fr)}
+.now{display:grid;grid-template-columns:auto 1fr;grid-column-gap:36px;align-items:center}
+.place,.upd{grid-column:1/-1}.nowrow{grid-row:2/4}.cond{align-self:end;font-size:26px}.wdetail{align-self:start;font-size:17px}
+.nowrow svg{width:120px;height:120px}.temp{font-size:96px}
+.strip svg{width:50px;height:50px;margin:9px auto}.strip .t,.strip .r{font-size:15px}.strip .v,.days .lo{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -118,21 +133,24 @@ function updateMode(){var t=(okState[0]||okState[1])?'LIVE':(seen?'OFFLINE':'CON
 var pending={};
 function get(url,done){if(pending[url])return;pending[url]=true;var x=new XMLHttpRequest();function finish(data){delete pending[url];done(data);}x.open('GET',url,true);x.timeout=7000;x.onload=function(){if(x.status!==200){finish(null);return;}try{finish(JSON.parse(x.responseText));}catch(e){finish(null);}};x.onerror=x.ontimeout=function(){finish(null);};x.send();}
 function fmt(t){return new Date(t*1000).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
-function pick(e){var t=e.target,w=null;while(t&&t!==charts){if((' '+t.className+' ').indexOf(' chart ')>=0){w=t;break;}t=t.parentNode;}if(!w)return;var i=+w.getAttribute('data-i'),h=histories[i],svg=w.querySelector('svg'),tip=w.querySelector('.tip');if(!h||!h.length||!svg||!tip)return;var pt=e.touches&&e.touches[0]?e.touches[0]:(e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e);var r=svg.getBoundingClientRect(),f=r.width?(pt.clientX-r.left)/r.width:0;f=Math.max(0,Math.min(1,f));var n=h.length,max=axisMax(h),j=n>1?Math.round((f*600-44)/552*(n-1)):0;j=Math.max(0,Math.min(n-1,j));var d=h[j];var cur=svg.querySelector('.cur');if(cur){cur.style.display='';var x=PX(j,n).toFixed(1);cur.querySelector('.cl').setAttribute('x1',x);cur.querySelector('.cl').setAttribute('x2',x);cur.querySelector('.ct').setAttribute('cx',x);cur.querySelector('.ct').setAttribute('cy',PY(d.total||0,max).toFixed(1));cur.querySelector('.cb').setAttribute('cx',x);cur.querySelector('.cb').setAttribute('cy',PY(d.blocked||0,max).toFixed(1));}tip.textContent=fmt(d.timestamp)+': '+number(d.total)+' queries, '+number(d.blocked)+' blocked, '+number(d.cached)+' cached, '+number(d.forwarded)+' forwarded';}
+function pick(e){var t=e.target,w=null;while(t&&t!==charts){if((' '+t.className+' ').indexOf(' chart ')>=0){w=t;break;}t=t.parentNode;}if(!w)return;var i=+w.getAttribute('data-i'),h=histories[i],svg=w.querySelector('svg'),tip=w.querySelector('.tip');if(!h||!h.length||!svg||!tip)return;var pt=e.touches&&e.touches[0]?e.touches[0]:(e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e);var r=svg.getBoundingClientRect();W=svg.viewBox.baseVal.width;H=svg.viewBox.baseVal.height;var f=r.width?(pt.clientX-r.left)/r.width:0;f=Math.max(0,Math.min(1,f));var n=h.length,max=axisMax(h),j=n>1?Math.round((f*W-40)/(W-48)*(n-1)):0;j=Math.max(0,Math.min(n-1,j));var d=h[j];var cur=svg.querySelector('.cur');if(cur){cur.style.display='';var x=PX(j,n).toFixed(1);cur.querySelector('.cl').setAttribute('x1',x);cur.querySelector('.cl').setAttribute('x2',x);cur.querySelector('.ct').setAttribute('cx',x);cur.querySelector('.ct').setAttribute('cy',PY(d.total||0,max).toFixed(1));cur.querySelector('.cb').setAttribute('cx',x);cur.querySelector('.cb').setAttribute('cy',PY(d.blocked||0,max).toFixed(1));}tip.textContent=fmt(d.timestamp)+': '+number(d.total)+' queries, '+number(d.blocked)+' blocked, '+number(d.cached)+' cached, '+number(d.forwarded)+' forwarded';}
 charts.addEventListener('mousemove',pick);charts.addEventListener('touchstart',pick);charts.addEventListener('touchmove',pick);
 function summary(h){var q=0,b=0,pk=0;for(var j=0;j<h.length;j++){q+=h[j].total||0;b+=h[j].blocked||0;pk=Math.max(pk,h[j].total||0);}return '24h: '+number(q)+' queries · '+(q?Math.round(b*100/q):0)+'% blocked · peak '+number(pk)+' in 10 min';}
 function axisMax(h){var m=1;for(var j=0;j<h.length;j++)m=Math.max(m,h[j].total||0);return m;}
-function PX(j,n){return 44+(n>1?j/(n-1):0)*552;}
-function PY(v,max){return 80-(v/max)*66;}
+var W=600,H=90; // size in pixels of the graph being drawn or read
+function PX(j,n){return 40+(n>1?j/(n-1):0)*(W-48);}
+function PY(v,max){return H-10-(v/max)*(H-22);}
 function kfmt(v){return v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v));}
 function draw(i){
   var h=histories[i],name=i?'Backup':'Primary',box=panels[i].querySelector('.chart');
   if(!h||!h.length){box.innerHTML='<div class="empty">Activity unavailable</div>';return;}
-  var max=axisMax(h),n=h.length,j,pts1=[],pts2=[],grid='',ticks=[0,max];
+  box.innerHTML='<div class="plot"></div><div class="tip">'+summary(h)+'</div>';
+  var plot=box.querySelector('.plot');W=plot.clientWidth;H=plot.clientHeight;
+  var max=axisMax(h),n=h.length,j,pts1=[],pts2=[],grid='',ticks=[0,max];if(H>130)ticks=[0,max/2,max];
   for(j=0;j<n;j++){pts1.push(PX(j,n).toFixed(1)+','+PY(h[j].total||0,max).toFixed(1));pts2.push(PX(j,n).toFixed(1)+','+PY(h[j].blocked||0,max).toFixed(1));}
-  var area='M44,80 L'+pts1.join(' L')+' L596,80 Z';
-  for(var k=0;k<ticks.length;k++){var gy=PY(ticks[k],max).toFixed(1);grid+='<line class="gl" x1="44" x2="596" y1="'+gy+'" y2="'+gy+'"/><text class="ax" x="38" y="'+(+gy+5).toFixed(1)+'" text-anchor="end">'+kfmt(ticks[k])+'</text>';}
-  box.innerHTML='<svg viewBox="0 0 600 90" role="img" aria-label="'+name+' queries and blocked over 24 hours">'+grid+'<path d="'+area+'" fill="#38bdf8" fill-opacity=".16"/><polyline points="'+pts1.join(' ')+'" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/><polyline points="'+pts2.join(' ')+'" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round"/><g class="cur" style="display:none"><line class="cl" y1="10" y2="80" stroke="#e6edf7" stroke-opacity=".35" stroke-dasharray="3 3"/><circle class="ct" r="3.2" fill="#38bdf8"/><circle class="cb" r="3.2" fill="#fb7185"/></g></svg><div class="tip">'+summary(h)+'</div>';
+  var bot=H-10,right=W-8,area='M40,'+bot+' L'+pts1.join(' L')+' L'+right+','+bot+' Z';
+  for(var k=0;k<ticks.length;k++){var gy=PY(ticks[k],max).toFixed(1);grid+='<line class="gl" x1="40" x2="'+right+'" y1="'+gy+'" y2="'+gy+'"/><text class="ax" x="34" y="'+(+gy+4).toFixed(1)+'" text-anchor="end">'+kfmt(ticks[k])+'</text>';}
+  plot.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+name+' queries and blocked over 24 hours">'+grid+'<path d="'+area+'" fill="#38bdf8" fill-opacity=".16"/><polyline points="'+pts1.join(' ')+'" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/><polyline points="'+pts2.join(' ')+'" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round"/><g class="cur" style="display:none"><line class="cl" y1="12" y2="'+bot+'" stroke="#e6edf7" stroke-opacity=".35" stroke-dasharray="3 3"/><circle class="ct" r="3.2" fill="#38bdf8"/><circle class="cb" r="3.2" fill="#fb7185"/></g></svg>';
 }
 var blocking=['',''];
 function refresh(i){
@@ -190,7 +208,7 @@ function drawWeather(d){
 }
 function refreshWeather(){get('/api/weather',function(d){
   var ok=false;
-  if(d&&d.current&&d.hourly&&d.daily){try{drawWeather(d);ok=wseen=true;}catch(e){}}
+  if(d&&d.current&&d.hourly&&d.daily){try{drawWeather(d);ok=true;if(!wseen){wseen=true;fit();}}catch(e){}}
   wbox.classList[ok?'remove':'add']('stale');
   if(!ok&&!wseen)wbox.innerHTML='<div class="msg">Weather unavailable. Check the location in dashboard.conf and the internet connection.</div>';
   setTimeout(refreshWeather,ok?600000:60000);
@@ -206,6 +224,16 @@ function refreshWeather(){get('/api/weather',function(d){
   b.addEventListener('click',function(){if(on())leave.call(document);else enter.call(r);});
   document.addEventListener('fullscreenchange',label);document.addEventListener('webkitfullscreenchange',label);
 }());
+
+// Fill the visible height exactly (100vh is taller than the visible page in some iPad browsers).
+var fitTimer=0;
+function fit(){
+  var c=window.getComputedStyle(document.body);
+  document.querySelector('.wrap').style.minHeight=(window.innerHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))+'px';
+  for(var k=0;k<panels.length;k++)if(histories[k])draw(k);
+}
+window.addEventListener('resize',function(){clearTimeout(fitTimer);fitTimer=setTimeout(fit,150);});
+fit();
 
 for(var i=0;i<panels.length;i++){refresh(i);refreshHistory(i);}
 refreshWeather();
