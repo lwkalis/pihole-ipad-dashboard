@@ -43,6 +43,8 @@ h2{margin:0;font-size:16px}
 .weather .msg{grid-column:1/-1;text-align:center;color:#8fa0b8;font-size:14px;padding:26px 0}
 .fs{font:inherit;font-size:13px;font-weight:650;color:#c7d2e3;background:#1e2536;border:1px solid #33415c;border-radius:999px;padding:0 16px;height:44px;margin-right:12px;cursor:pointer;-webkit-appearance:none}
 .fs[hidden]{display:none}
+/* Safari on iPad puts its own X over the top left corner in full screen */
+.touchfull header{padding-left:96px;min-height:64px}
 .hright{display:flex;align-items:center}
 .servers{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px}
 .server{display:flex;flex-direction:column;min-width:0;padding:12px 14px;transition:opacity .3s}
@@ -219,7 +221,7 @@ function refreshWeather(){get('/api/weather',function(d){
   var b=document.getElementById('fs'),r=document.documentElement,enter=r.requestFullscreen||r.webkitRequestFullscreen,leave=document.exitFullscreen||document.webkitExitFullscreen;
   if(!enter||!leave||window.navigator.standalone)return;
   function on(){return document.fullscreenElement||document.webkitFullscreenElement;}
-  function label(){b.textContent=on()?'Exit full screen':'Full screen';}
+  function label(){b.textContent=on()?'Exit full screen':'Full screen';r.classList[on()&&'ontouchstart' in window?'add':'remove']('touchfull');fit();}
   b.hidden=false;
   b.addEventListener('click',function(){if(on())leave.call(document);else enter.call(r);});
   document.addEventListener('fullscreenchange',label);document.addEventListener('webkitfullscreenchange',label);
