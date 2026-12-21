@@ -1,3 +1,5 @@
+proxy_cache_path /var/cache/nginx/weather keys_zone=weather:1m max_size=5m inactive=1d;
+
 server {
     listen 80;
     root /usr/share/nginx/html;
@@ -9,6 +11,22 @@ server {
     location = /api/backup/summary { proxy_pass http://BACKUP_PIHOLE_IP/api/stats/summary; proxy_connect_timeout 3s; proxy_read_timeout 4s; }
     location = /api/backup/blocking { proxy_pass http://BACKUP_PIHOLE_IP/api/dns/blocking; proxy_connect_timeout 3s; proxy_read_timeout 4s; }
     location = /api/backup/history { proxy_pass http://BACKUP_PIHOLE_IP/api/history; proxy_connect_timeout 3s; proxy_read_timeout 4s; }
+    # Weather from Open-Meteo (free, no key). Set WEATHER_LAT and WEATHER_LON.
+    # For Celsius and km/h, remove the temperature_unit and wind_speed_unit parts.
+    location = /api/weather {
+        resolver PRIMARY_PIHOLE_IP BACKUP_PIHOLE_IP ipv6=off;
+        set $weather_host api.open-meteo.com;
+        proxy_pass https://$weather_host/v1/forecast?latitude=WEATHER_LAT&longitude=WEATHER_LON&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunset&forecast_hours=9&forecast_days=6&timezone=auto&temperature_unit=fahrenheit&wind_speed_unit=mph;
+        proxy_ssl_server_name on;
+        proxy_pass_request_headers off;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 5s;
+        proxy_cache weather;
+        proxy_cache_key weather;
+        proxy_cache_valid 200 10m;
+        proxy_cache_use_stale error timeout http_500 http_502 http_503 http_504 http_429;
+        proxy_ignore_headers Cache-Control Expires Set-Cookie Vary;
+    }
     location /api/ { return 404; }
     location = /dashboard.conf { deny all; }
 }

@@ -3,98 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pi-hole dashboard</title>
+<title>Home dashboard</title>
 <link rel="icon" href="data:,">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#0b1120;color:#e6edf7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 body{background:radial-gradient(1100px 480px at 12% -12%,#15294d 0%,transparent 62%),#0b1120;padding:16px 22px}
-.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-gap:12px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7c8ba1;font-weight:700}
 h1{margin:2px 0 0;font-size:24px;letter-spacing:-.02em}
 .badge{font-size:12px;font-weight:800;letter-spacing:.12em;padding:6px 12px;border-radius:999px;background:#1e2536;color:#fbbf24;border:1px solid #4a3f1f;white-space:nowrap}
 .badge.live{background:#13231f;color:#5eead4;border-color:#1f4a41}
 .badge.off{background:#2a161c;color:#fb7185;border-color:#5a2a35}
-.servers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.server{background:linear-gradient(180deg,#162136,#121b2c);border:1px solid #243149;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;transition:opacity .3s}
-.server.stale .stats,.server.stale .split{opacity:.4}
-.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-h2{margin:0;font-size:18px}
-.addr{font-size:12px;color:#7c8ba1;margin-top:2px}
-.state{font-size:12px;color:#aab6c8;display:flex;align-items:center;gap:6px;white-space:nowrap;padding-top:4px}
-.dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;display:inline-block}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.split{height:10px;border-radius:99px;background:#1d3350;overflow:hidden;margin-top:2px}
-.splitfill{height:100%;width:0;background:linear-gradient(90deg,#fb7185,#f97316);border-radius:99px;transition:width .6s}.stat{background:#0f1728;border:1px solid #223050;border-radius:12px;padding:10px 12px}
+.card{background:linear-gradient(180deg,#162136,#121b2c);border:1px solid #243149;border-radius:16px;padding:14px 16px}
+h2{margin:0;font-size:16px}
+.weather{display:grid;grid-template-columns:minmax(230px,3fr) 7fr;grid-gap:22px}
+.weather.stale .now,.weather.stale .fc{opacity:.5}
+.weather svg{display:block}
+.place{font-size:13px;color:#aab6c8;font-weight:650}
+.nowrow{display:flex;align-items:center;margin:8px 0 2px}
+.nowrow svg{width:76px;height:76px;margin-right:14px;flex:none}
+.temp{font-size:60px;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cond{font-size:18px;font-weight:650}
+.wdetail{font-size:13px;color:#aab6c8;margin-top:5px;line-height:1.5}
+.upd{font-size:11px;color:#7c8ba1;margin-top:6px}
+.fc{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.strip{display:flex;text-align:center;font-variant-numeric:tabular-nums}
+.strip>div{flex:1;min-width:0}
+.strip svg{width:32px;height:32px;margin:5px auto}
+.strip .t{white-space:nowrap;font-size:12px;color:#8fa0b8;font-weight:600}
+.strip .v{font-size:17px;font-weight:700}
+.strip .lo{color:#8fa0b8;font-weight:500;margin-left:6px}
+.strip .r{font-size:12px;color:#7dd3fc;min-height:16px;margin-top:1px}
+.days{border-top:1px solid #223050;padding-top:12px;margin-top:12px}
+.weather .msg{grid-column:1/-1;text-align:center;color:#8fa0b8;font-size:14px;padding:26px 0}
+.servers{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px}
+.server{padding:12px 14px;transition:opacity .3s}
+.server.stale .stats,.server.stale .meta{opacity:.4}
+.shead{display:flex;justify-content:space-between;align-items:center}
+.shead a{color:inherit;text-decoration:none}
+.state{font-size:12px;color:#aab6c8;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;display:inline-block;margin-right:6px}
+.stats{display:flex;margin-top:8px}
+.stat{flex:1}
 .stat:nth-child(2) .value{color:#fb7185}
 .stat:nth-child(3) .value{color:#fbbf24}
-.label{font-size:12px;color:#8fa0b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
-.value{font-size:28px;font-weight:750;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
-.health{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;font-size:12px;color:#8fa0b8;border-top:1px solid #223050;padding-top:9px}
-.health strong{display:block;color:#e6edf7;font-size:14px;margin-top:2px;font-weight:650}
-.foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#7c8ba1;gap:10px}
-.foot a{color:#7dd3fc;text-decoration:none}
-.graphs{background:#131d30;border:1px solid #243149;border-radius:16px;padding:12px 16px}
-#charts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.chart-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:650;color:#c7d2e3}
-.legend{font-size:11px;color:#7c8ba1;font-weight:500}
-.sw{display:inline-block;width:10px;height:3px;border-radius:2px;margin:0 4px 2px 8px}
-.sw.q{background:#38bdf8}
-.sw.b{background:#fb7185}
-.chart svg{width:100%;height:auto;display:block;margin-top:6px;background:#0f1728;border-radius:10px;cursor:crosshair}
+.label{font-size:11px;color:#8fa0b8;font-weight:600}
+.value{font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.meta{font-size:12px;color:#aab6c8;margin-top:5px;font-variant-numeric:tabular-nums}
+.meta .warn{color:#fb7185;font-weight:700}
+.chart svg{width:100%;height:auto;display:block;margin-top:8px;background:#0f1728;border-radius:10px;cursor:crosshair}
 .chart svg .gl{stroke:#1d2a42;stroke-width:1}
-.chart svg .ax{fill:#7c8ba1;font-size:13px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.times{display:flex;justify-content:space-between;font-size:11px;color:#7c8ba1;margin-top:4px}
-.tip{font-size:12px;color:#cbd5e1;min-height:16px;margin-top:3px}
-.empty{height:56px;display:flex;align-items:center;justify-content:center;border:1px dashed #2b3a57;border-radius:10px;color:#7c8ba1;font-size:13px;margin-top:6px}
-.note{font-size:11px;color:#6f7d94;margin:0}
-.sum{font-size:12px;color:#aab6c8;margin-top:4px;font-variant-numeric:tabular-nums}
-@media(max-width:700px){.servers,#charts{grid-template-columns:1fr}}
-@media(max-height:820px){body{padding:12px 18px}.wrap{gap:10px}.server{padding:12px 14px;gap:8px}.value{font-size:24px}.stat{padding:8px 10px}.graphs{padding:10px 14px}h1{font-size:22px}}
+.chart svg .ax{fill:#7c8ba1;font-size:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.tip{font-size:11px;color:#aab6c8;min-height:28px;line-height:14px;margin-top:5px}
+.empty{height:56px;display:flex;align-items:center;justify-content:center;border:1px dashed #2b3a57;border-radius:10px;color:#7c8ba1;font-size:13px;margin-top:8px}
+.note{font-size:11px;color:#7c8ba1;margin:0}
+.note a{color:#7dd3fc;text-decoration:none}
+.sw{display:inline-block;width:10px;height:3px;border-radius:2px;margin:0 4px 2px 0}
+.sw.q{background:#38bdf8}
+.sw.b{background:#fb7185;margin-left:8px}
+@media(max-width:900px){.days .lo{display:block;margin:0;font-size:15px}}
+@media(max-width:700px){.servers,.weather{grid-template-columns:1fr}.strip .t{font-size:11px;letter-spacing:-.03em}.strip .v{font-size:15px}}
+@media(max-height:820px){body{padding:12px 18px}h1{font-size:22px}}
 </style>
 </head>
 <body>
 <main class="wrap">
 <header>
-  <div><div class="eyebrow">Network overview</div><h1>Pi-hole</h1></div>
+  <div><div class="eyebrow">Home</div><h1>Dashboard</h1></div>
   <div class="badge wait" id="mode">CONNECTING</div>
 </header>
 
-<section class="servers" aria-label="Pi-hole servers">
-  <article class="server">
-    <div class="shead"><div><h2>Primary</h2><div class="addr">PRIMARY_PIHOLE_IP</div></div><div class="state"><span class="dot"></span>Connecting</div></div>
+<section class="card weather" id="weather" aria-label="Weather"><div class="msg">Loading weather…</div></section>
+
+<section class="servers" id="servers" aria-label="Pi-hole servers">
+  <article class="card server">
+    <div class="shead"><h2><a href="http://PRIMARY_PIHOLE_IP/admin">Primary Pi-hole</a></h2><div class="state"><span class="dot"></span>Connecting</div></div>
     <div class="stats">
-      <div class="stat"><div class="label">Total queries</div><div class="value">—</div></div>
+      <div class="stat"><div class="label">Queries</div><div class="value">—</div></div>
       <div class="stat"><div class="label">Blocked</div><div class="value">—</div></div>
       <div class="stat"><div class="label">Share blocked</div><div class="value">—</div></div>
     </div>
-    <div class="split" title="Share of queries blocked"><div class="splitfill"></div></div>
-    <div class="foot"><span>Waiting for data</span><a href="http://PRIMARY_PIHOLE_IP/admin">Open Pi-hole</a></div>
+    <div class="meta">Waiting for data</div>
+    <div class="chart" data-i="0"><div class="empty">Loading activity…</div></div>
   </article>
-
-  <article class="server">
-    <div class="shead"><div><h2>Backup</h2><div class="addr">BACKUP_PIHOLE_IP</div></div><div class="state"><span class="dot"></span>Connecting</div></div>
+  <article class="card server">
+    <div class="shead"><h2><a href="http://BACKUP_PIHOLE_IP/admin">Backup Pi-hole</a></h2><div class="state"><span class="dot"></span>Connecting</div></div>
     <div class="stats">
-      <div class="stat"><div class="label">Total queries</div><div class="value">—</div></div>
+      <div class="stat"><div class="label">Queries</div><div class="value">—</div></div>
       <div class="stat"><div class="label">Blocked</div><div class="value">—</div></div>
       <div class="stat"><div class="label">Share blocked</div><div class="value">—</div></div>
     </div>
-    <div class="split" title="Share of queries blocked"><div class="splitfill"></div></div>
-    <div class="foot"><span>Waiting for data</span><a href="http://BACKUP_PIHOLE_IP/admin">Open Pi-hole</a></div>
+    <div class="meta">Waiting for data</div>
+    <div class="chart" data-i="1"><div class="empty">Loading activity…</div></div>
   </article>
 </section>
 
-<section class="graphs" aria-label="Activity chart">
-  <div id="charts"><div class="empty">Loading activity…</div></div>
-</section>
-
-<p class="note">Stats refresh every second · graphs refresh every 10 minutes · counts reflect each Pi-hole's available history</p>
+<p class="note"><i class="sw q"></i>queries <i class="sw b"></i>blocked · tap a graph for details · weather by <a href="https://open-meteo.com/">Open-Meteo</a></p>
 </main>
 <script>
 (function(){
-var panels=document.querySelectorAll('.server'),names=['primary','backup'],histories=[null,null],last=[null,null],charts=document.getElementById('charts'),mode=document.getElementById('mode');
+var WEATHER_PLACE='Weather'; // shown above the temperature, e.g. your town
+var panels=document.querySelectorAll('.server'),names=['primary','backup'],histories=[null,null],last=[null,null],charts=document.getElementById('servers'),mode=document.getElementById('mode');
 function number(n){return Number(n).toLocaleString('en-US');}
 var okState=[false,false],seen=false;
 function updateMode(){var t=(okState[0]||okState[1])?'LIVE':(seen?'OFFLINE':'CONNECTING');mode.textContent=t;mode.className='badge '+(t==='LIVE'?'live':(t==='OFFLINE'?'off':'wait'));}
@@ -103,67 +115,84 @@ function get(url,done){if(pending[url])return;pending[url]=true;var x=new XMLHtt
 function fmt(t){return new Date(t*1000).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
 function pick(e){var t=e.target,w=null;while(t&&t!==charts){if((' '+t.className+' ').indexOf(' chart ')>=0){w=t;break;}t=t.parentNode;}if(!w)return;var i=+w.getAttribute('data-i'),h=histories[i],svg=w.querySelector('svg'),tip=w.querySelector('.tip');if(!h||!h.length||!svg||!tip)return;var pt=e.touches&&e.touches[0]?e.touches[0]:(e.changedTouches&&e.changedTouches[0]?e.changedTouches[0]:e);var r=svg.getBoundingClientRect(),f=r.width?(pt.clientX-r.left)/r.width:0;f=Math.max(0,Math.min(1,f));var n=h.length,max=axisMax(h),j=n>1?Math.round((f*600-44)/552*(n-1)):0;j=Math.max(0,Math.min(n-1,j));var d=h[j];var cur=svg.querySelector('.cur');if(cur){cur.style.display='';var x=PX(j,n).toFixed(1);cur.querySelector('.cl').setAttribute('x1',x);cur.querySelector('.cl').setAttribute('x2',x);cur.querySelector('.ct').setAttribute('cx',x);cur.querySelector('.ct').setAttribute('cy',PY(d.total||0,max).toFixed(1));cur.querySelector('.cb').setAttribute('cx',x);cur.querySelector('.cb').setAttribute('cy',PY(d.blocked||0,max).toFixed(1));}tip.textContent=fmt(d.timestamp)+': '+number(d.total)+' queries, '+number(d.blocked)+' blocked, '+number(d.cached)+' cached, '+number(d.forwarded)+' forwarded';}
 charts.addEventListener('mousemove',pick);charts.addEventListener('touchstart',pick);charts.addEventListener('touchmove',pick);
-function summary(h){var q=0,b=0,pk=0;for(var j=0;j<h.length;j++){q+=h[j].total||0;b+=h[j].blocked||0;pk=Math.max(pk,h[j].total||0);}return 'Last 24h: '+number(q)+' queries · '+(q?Math.round(b*100/q):0)+'% blocked · peak '+number(pk)+' in 10 min';}
+function summary(h){var q=0,b=0,pk=0;for(var j=0;j<h.length;j++){q+=h[j].total||0;b+=h[j].blocked||0;pk=Math.max(pk,h[j].total||0);}return '24h: '+number(q)+' queries · '+(q?Math.round(b*100/q):0)+'% blocked · peak '+number(pk)+' in 10 min';}
 function axisMax(h){var m=1;for(var j=0;j<h.length;j++)m=Math.max(m,h[j].total||0);return m;}
 function PX(j,n){return 44+(n>1?j/(n-1):0)*552;}
-function PY(v,max){return 112-(v/max)*102;}
+function PY(v,max){return 80-(v/max)*66;}
 function kfmt(v){return v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v));}
-function draw(){
-  var html='';
-  for(var i=0;i<2;i++){
-    var h=histories[i],name=i?'Backup':'Primary';
-    html+='<div class="chart" data-i="'+i+'"><div class="chart-head"><span>'+name+'</span><span class="legend"><i class="sw q"></i>queries<i class="sw b"></i>blocked</span></div>';
-    if(!h||!h.length){html+='<div class="empty">Activity unavailable</div></div>';continue;}
-    var max=axisMax(h),n=h.length,j,pts1=[],pts2=[];
-    for(j=0;j<n;j++){pts1.push(PX(j,n).toFixed(1)+','+PY(h[j].total||0,max).toFixed(1));pts2.push(PX(j,n).toFixed(1)+','+PY(h[j].blocked||0,max).toFixed(1));}
-    var area='M44,112 L'+pts1.join(' L')+' L596,112 Z';
-    var ticks=[0,max/2,max],grid='';
-    for(var k=0;k<ticks.length;k++){var gy=PY(ticks[k],max).toFixed(1);grid+='<line class="gl" x1="44" x2="596" y1="'+gy+'" y2="'+gy+'"/><text class="ax" x="38" y="'+(+gy+4).toFixed(1)+'" text-anchor="end">'+kfmt(ticks[k])+'</text>';}
-    html+='<div class="sum">'+summary(h)+'</div><svg viewBox="0 0 600 130" role="img" aria-label="'+name+' queries and blocked over 24 hours">'+grid+'<path d="'+area+'" fill="#38bdf8" fill-opacity=".16"/><polyline points="'+pts1.join(' ')+'" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/><polyline points="'+pts2.join(' ')+'" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round"/><g class="cur" style="display:none"><line class="cl" y1="10" y2="112" stroke="#e6edf7" stroke-opacity=".35" stroke-dasharray="3 3"/><circle class="ct" r="3.2" fill="#38bdf8"/><circle class="cb" r="3.2" fill="#fb7185"/></g></svg>';
-    html+='<div class="times"><span>'+fmt(h[0].timestamp)+'</span><span>'+fmt(h[h.length-1].timestamp)+'</span></div><div class="tip">Tap or move over a graph for details</div></div>';
-  }
-  charts.innerHTML=html;
+function draw(i){
+  var h=histories[i],name=i?'Backup':'Primary',box=panels[i].querySelector('.chart');
+  if(!h||!h.length){box.innerHTML='<div class="empty">Activity unavailable</div>';return;}
+  var max=axisMax(h),n=h.length,j,pts1=[],pts2=[],grid='',ticks=[0,max];
+  for(j=0;j<n;j++){pts1.push(PX(j,n).toFixed(1)+','+PY(h[j].total||0,max).toFixed(1));pts2.push(PX(j,n).toFixed(1)+','+PY(h[j].blocked||0,max).toFixed(1));}
+  var area='M44,80 L'+pts1.join(' L')+' L596,80 Z';
+  for(var k=0;k<ticks.length;k++){var gy=PY(ticks[k],max).toFixed(1);grid+='<line class="gl" x1="44" x2="596" y1="'+gy+'" y2="'+gy+'"/><text class="ax" x="38" y="'+(+gy+5).toFixed(1)+'" text-anchor="end">'+kfmt(ticks[k])+'</text>';}
+  box.innerHTML='<svg viewBox="0 0 600 90" role="img" aria-label="'+name+' queries and blocked over 24 hours">'+grid+'<path d="'+area+'" fill="#38bdf8" fill-opacity=".16"/><polyline points="'+pts1.join(' ')+'" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/><polyline points="'+pts2.join(' ')+'" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round"/><g class="cur" style="display:none"><line class="cl" y1="10" y2="80" stroke="#e6edf7" stroke-opacity=".35" stroke-dasharray="3 3"/><circle class="ct" r="3.2" fill="#38bdf8"/><circle class="cb" r="3.2" fill="#fb7185"/></g></svg><div class="tip">'+summary(h)+'</div>';
 }
+var blocking=['',''];
 function refresh(i){
   var p=panels[i],base='/api/'+names[i]+'/';
   get(base+'summary',function(s){
-    var state=p.querySelector('.state'),health=p.querySelector('.health'),vals=p.querySelectorAll('.value'),foot=p.querySelector('.foot span');
+    var state=p.querySelector('.state'),vals=p.querySelectorAll('.value'),meta=p.querySelector('.meta');
     if(!s||!s.queries||!s.clients){
       state.innerHTML='<span class="dot" style="background:#fb7185"></span>Unavailable';
-      if(health)health.children[0].lastChild.textContent='Unavailable';
       p.classList.add('stale');
-      foot.textContent=last[i]?'Last seen '+last[i].toLocaleTimeString():'No data yet';
+      meta.textContent=last[i]?'Last seen '+last[i].toLocaleTimeString():'No data yet';
       okState[i]=false;seen=true;updateMode();return;
     }
-    var pct=Number(s.queries.percent_blocked);
     vals[0].textContent=number(s.queries.total);
     vals[1].textContent=number(s.queries.blocked);
-    vals[2].textContent=pct.toFixed(1)+'%';
-    var sf=p.querySelector('.splitfill');if(sf)sf.style.width=Math.max(0,Math.min(100,pct)).toFixed(1)+'%';
+    vals[2].textContent=Number(s.queries.percent_blocked).toFixed(1)+'%';
     last[i]=new Date();
     state.innerHTML='<span class="dot" style="background:#2dd4bf"></span>Online';
-    if(health){
-      health.children[0].lastChild.textContent='Online';
-      health.children[2].lastChild.textContent=number(s.clients.active);
-      health.children[3].lastChild.textContent=last[i].toLocaleTimeString();
-      health.children[4].lastChild.textContent=number(s.queries.unique_domains);
-      health.children[5].lastChild.textContent=s.gravity?number(s.gravity.domains_being_blocked):'Unknown';
-    }
-    foot.textContent='Live data';p.classList.remove('stale');okState[i]=true;updateMode();
+    var b=blocking[i];
+    meta.innerHTML=(b==='enabled'?'Blocking on':b==='disabled'?'<span class="warn">Blocking off</span>':'Blocking unknown')+' · '+number(s.clients.active)+' clients'+(s.gravity?' · '+number(s.gravity.domains_being_blocked)+' on blocklist':'');
+    p.classList.remove('stale');okState[i]=true;updateMode();
   });
-  get(base+'blocking',function(d){var health=p.querySelector('.health');if(health)health.children[1].lastChild.textContent=d&&d.blocking?d.blocking:'Unknown';});
+  get(base+'blocking',function(d){blocking[i]=d&&d.blocking?d.blocking:'';});
 }
-function refreshHistory(i){get('/api/'+names[i]+'/history',function(d){histories[i]=d&&d.history?d.history:null;draw();});}
-for(var i=0;i<panels.length;i++){
-  var p=panels[i],health=document.createElement('div'),vals=p.querySelectorAll('.value');
-  for(var k=0;k<vals.length;k++)vals[k].textContent='—';
-  p.querySelector('.state').innerHTML='<span class="dot"></span>Connecting';
-  p.querySelector('.foot span').textContent='Waiting for data';
-  health.className='health';
-  health.innerHTML='<div>Connection<strong>Connecting</strong></div><div>Blocking<strong>Unknown</strong></div><div>Active clients<strong>—</strong></div><div>Last updated<strong>—</strong></div><div>Unique domains<strong>—</strong></div><div>Blocklist entries<strong>—</strong></div>';
-  p.insertBefore(health,p.querySelector('.foot'));
-  refresh(i);refreshHistory(i);
+function refreshHistory(i){get('/api/'+names[i]+'/history',function(d){histories[i]=d&&d.history?d.history:null;draw(i);});}
+
+// Weather. Times from Open-Meteo are already local to the forecast location, so read them as text.
+var wbox=document.getElementById('weather'),wseen=false;
+var CLOUD='<path d="M17 47h29a10 10 0 0 0 1-20 15 15 0 0 0-29-3 11.5 11.5 0 0 0-1 23z" fill="#b6c5da"/>';
+var SUN='<circle cx="32" cy="32" r="12" fill="#fbbf24"/><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>';
+var MOON='<path d="M40 10a23 23 0 1 0 14 32A19 19 0 0 1 40 10z" fill="#c7d2fe"/>';
+function up(g){return '<g transform="translate(0,-9)">'+g+'</g>';}
+function icon(kind,day){
+  var g;
+  if(kind==='clear')g=day?SUN:MOON;
+  else if(kind==='partly')g='<g transform="translate(24,0) scale(.6)">'+(day?SUN:MOON)+'</g><g transform="translate(0,6)">'+CLOUD+'</g>';
+  else if(kind==='fog')g=up(CLOUD)+'<path d="M12 46h40M18 55h28" stroke="#8fa0b8" stroke-width="4" stroke-linecap="round"/>';
+  else if(kind==='rain')g=up(CLOUD)+'<path d="M21 45l-4 11M33 45l-4 11M45 45l-4 11" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>';
+  else if(kind==='snow')g=up(CLOUD)+'<g fill="#e6edf7"><circle cx="19" cy="46" r="3"/><circle cx="32" cy="46" r="3"/><circle cx="45" cy="46" r="3"/><circle cx="25" cy="56" r="3"/><circle cx="38" cy="56" r="3"/></g>';
+  else if(kind==='storm')g=up(CLOUD)+'<path d="M34 40l-10 12h7l-3 10 11-13h-7l4-9z" fill="#fbbf24"/>';
+  else g=CLOUD;
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+g+'</svg>';
 }
+var WMO={0:['Clear','clear'],1:['Mostly clear','clear'],2:['Partly cloudy','partly'],3:['Cloudy','cloud'],45:['Fog','fog'],48:['Freezing fog','fog'],51:['Light drizzle','rain'],53:['Drizzle','rain'],55:['Heavy drizzle','rain'],56:['Freezing drizzle','rain'],57:['Freezing drizzle','rain'],61:['Light rain','rain'],63:['Rain','rain'],65:['Heavy rain','rain'],66:['Freezing rain','rain'],67:['Freezing rain','rain'],71:['Light snow','snow'],73:['Snow','snow'],75:['Heavy snow','snow'],77:['Snow grains','snow'],80:['Light showers','rain'],81:['Showers','rain'],82:['Heavy showers','rain'],85:['Snow showers','snow'],86:['Heavy snow showers','snow'],95:['Thunderstorm','storm'],96:['Thunderstorm, hail','storm'],99:['Thunderstorm, hail','storm']};
+function wmo(c){return WMO[c]||['Unknown','cloud'];}
+function deg(v){return v===null||v===undefined?'—':(Math.round(v)||0)+'°';}
+function clock(t,mins){var h=+t.substr(11,2);return (h%12||12)+(mins?':'+t.substr(14,2):'')+(h<12?' AM':' PM');}
+function weekday(t){return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(Date.UTC(+t.substr(0,4),+t.substr(5,2)-1,+t.substr(8,2))).getUTCDay()];}
+function cell(t,ic,v,rain){return '<div><div class="t">'+t+'</div>'+ic+'<div class="v">'+v+'</div><div class="r">'+(rain>=10?Math.round(rain)+'%':'')+'</div></div>';}
+function drawWeather(d){
+  var c=d.current,h=d.hourly,y=d.daily,u=d.current_units||{},w=wmo(c.weather_code),hours='',days='',j;
+  for(j=0;j<h.time.length&&j<9;j++)hours+=cell(j?clock(h.time[j]):'Now',icon(wmo(h.weather_code[j])[1],h.is_day[j]),deg(h.temperature_2m[j]),h.precipitation_probability[j]);
+  for(j=0;j<y.time.length;j++)days+=cell(j?weekday(y.time[j]):'Today',icon(wmo(y.weather_code[j])[1],1),deg(y.temperature_2m_max[j])+'<span class="lo">'+deg(y.temperature_2m_min[j])+'</span>',y.precipitation_probability_max[j]);
+  wbox.innerHTML='<div class="now"><div class="place"></div><div class="nowrow">'+icon(w[1],c.is_day)+'<div class="temp">'+deg(c.temperature_2m)+'</div></div><div class="cond">'+w[0]+'</div><div class="wdetail">Feels like '+deg(c.apparent_temperature)+' · Humidity '+Math.round(c.relative_humidity_2m)+'%<br>Wind '+Math.round(c.wind_speed_10m)+' '+(u.wind_speed_10m==='mp/h'?'mph':u.wind_speed_10m||'')+' · Sunset '+clock(y.sunset[0],true)+'</div><div class="upd">Updated '+clock(c.time,true)+'</div></div><div class="fc"><div class="strip">'+hours+'</div><div class="strip days">'+days+'</div></div>';
+  wbox.querySelector('.place').textContent=WEATHER_PLACE;
+}
+function refreshWeather(){get('/api/weather',function(d){
+  var ok=false;
+  if(d&&d.current&&d.hourly&&d.daily){try{drawWeather(d);ok=wseen=true;}catch(e){}}
+  wbox.classList[ok?'remove':'add']('stale');
+  if(!ok&&!wseen)wbox.innerHTML='<div class="msg">Weather unavailable. Check the location in dashboard.conf and the internet connection.</div>';
+  setTimeout(refreshWeather,ok?600000:60000);
+});}
+
+for(var i=0;i<panels.length;i++){refresh(i);refreshHistory(i);}
+refreshWeather();
 setInterval(function(){refresh(0);refresh(1);},1000);
 setInterval(function(){refreshHistory(0);refreshHistory(1);},600000);
 }());
